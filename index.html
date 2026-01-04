@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подключение Cat VPN...</title>
+    <style>
+        body { font-family: -apple-system, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; background-color: #f4f4f9; margin: 0; overflow: hidden; }
+        
+        /* Контейнер скрыт по умолчанию и проявляется, если авто-переход не сработал */
+        .container { 
+            background: white; padding: 2.5rem 2rem; border-radius: 24px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center; 
+            width: 90%; max-width: 360px; 
+            opacity: 0; transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            pointer-events: none;
+        }
+
+        .container.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        h1 { font-size: 1.4rem; color: #1c1c1e; margin-bottom: 20px; }
+        
+        .btn { display: block; width: 100%; padding: 14px; margin: 10px 0; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.2s; box-sizing: border-box; }
+        .btn:active { transform: scale(0.97); }
+
+        .happ { background-color: #007aff; color: white; }
+        .v2ray { background-color: #f2f2f7; color: #5856d6; border: 2px solid #5856d6; }
+        
+        .copy-btn { background: none; border: none; color: #8e8e93; font-size: 0.9rem; margin-top: 15px; cursor: pointer; }
+        
+        /* Анимация загрузки, пока мы пытаемся открыть приложение */
+        .loader {
+            position: absolute; border: 4px solid #f3f3f3; border-top: 4px solid #007aff;
+            border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loader.hide { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="loader" class="loader"></div>
+
+<div id="mainContent" class="container">
+    <h1>Приложение не открылось?</h1>
+    <p style="color: #666; font-size: 0.9rem; margin-bottom: 20px;">Выберите ваш клиент вручную:</p>
+    
+    <a href="#" id="happLink" class="btn happ">Открыть в Happ</a>
+    <a href="#" id="v2rayLink" class="btn v2ray">Открыть в v2raytun</a>
+
+    <button onclick="copyToClipboard()" class="copy-btn">Копировать ссылку вручную</button>
+</div>
+
+<script>
+    const rawUrl = "https://gist.githubusercontent.com/bryzgalov16-tech/4e3ab7eecdbe18083113c56b56c783d9/raw/obhod.txt#Cat_VPN_Obhodi";
+    
+    const happUri = "happ://add/" + rawUrl;
+    const v2rayUri = "v2raytun://import/" + rawUrl;
+
+    // Сразу подготавливаем ссылки для кнопок
+    document.getElementById('happLink').href = happUri;
+    document.getElementById('v2rayLink').href = v2rayUri;
+
+    function showUI() {
+        document.getElementById('loader').classList.add('hide');
+        document.getElementById('mainContent').classList.add('show');
+    }
+
+    function tryOpenApp() {
+        // Попытка 1: Happ
+        window.location.href = happUri;
+
+        // Попытка 2: Если через 800мс мы все еще тут, пробуем V2Ray
+        setTimeout(() => {
+            if (!document.hidden) {
+                window.location.href = v2rayUri;
+            }
+        }, 800);
+
+        // Финальный показ интерфейса: если через 2 секунды пользователь все еще на этой странице
+        setTimeout(() => {
+            if (!document.hidden) {
+                showUI();
+            }
+        }, 2000);
+    }
+
+    // Запуск процесса при загрузке
+    window.onload = tryOpenApp;
+
+    // Слушатель на случай, если пользователь переключился в приложение и вернулся
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+            showUI(); // Показываем кнопки, если авто-попытки завершились
+        }
+    });
+
+    function copyToClipboard() {
+        navigator.clipboard.writeText(rawUrl).then(() => {
+            alert("Ссылка скопирована!");
+        });
+    }
+</script>
+
+</body>
+</html>
